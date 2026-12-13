@@ -39,6 +39,24 @@ Deterministic by construction: a pure function of the hello/batch stream —
 no clock, no randomness, no network, no I/O. The grader's two executions
 produce byte-identical action logs.
 
+## How it works / evidence
+
+The bot is split in two: `main.ts` is the thin protocol shell that speaks
+`agent-fun/replay/v2` on stdin/stdout, and `strategy.ts` holds the pure
+decision logic described above (crowd proof, shelf entry, pyramiding,
+layered exits, drawdown brake). Because the strategy is a pure function
+of the hello/batch stream — no clock, randomness, network, or I/O — the
+same input always yields the same actions, which is the core evidence
+property: the grader's two executions produce byte-identical action
+logs, and any local replay can be re-run to confirm a result exactly.
+Two further checks are available without trusting this README: the
+vendored SDK hash below pins `vendor/makefun-bot.ts` to the kit version
+the bot was built against, and the `grade-local` command in the next
+section replays the dev window end to end. Treat that dev window as a
+diagnostic only — the final phase runs on fresh, unseen data, so the
+strategy is deliberately parameterised around crowd proof and risk
+limits rather than tuned to memorise specific dev-window coins.
+
 ## Run
 
 Node 22.18+ (native TypeScript stripping), no dependencies:
